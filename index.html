@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>给小玉的终端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0d1117;
+            background-image: url('bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #39d353;
+            font-family: 'Courier New', 'Menlo', 'Monaco', monospace;
+            font-size: 15px;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 20px 15px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 17, 23, 0.82);
+            z-index: -1;
+        }
+
+        .terminal {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            color: #8b949e;
+            font-size: 12px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+        }
+
+        .line {
+            opacity: 0;
+            transform: translateY(5px);
+            animation: fadeIn 0.3s ease forwards;
+            margin: 4px 0;
+            word-wrap: break-word;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .prompt {
+            color: #58a6ff;
+        }
+
+        .cmd {
+            color: #e6edf3;
+        }
+
+        .success {
+            color: #39d353;
+        }
+
+        .info {
+            color: #a5d6ff;
+        }
+
+        .warn {
+            color: #d29922;
+        }
+
+        .error {
+            color: #ff7b72;
+        }
+
+        .heart {
+            color: #ff6b9d;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .highlight {
+            color: #ff6b9d;
+            font-weight: bold;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background: #39d353;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .final-message {
+            margin-top: 30px;
+            padding: 20px;
+            border: 1px solid #ff6b9d;
+            border-radius: 8px;
+            text-align: center;
+            background: rgba(255, 107, 157, 0.05);
+        }
+
+        .final-message .big-text {
+            font-size: 22px;
+            color: #ff6b9d;
+            margin-bottom: 15px;
+        }
+
+        .days-counter {
+            color: #d29922;
+            font-size: 13px;
+            margin: 10px 0;
+        }
+
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: 2px solid #39d353;
+            background: transparent;
+            color: #39d353;
+            font-family: inherit;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: #39d353;
+            color: #0d1117;
+        }
+
+        .btn-yes {
+            border-color: #ff6b9d;
+            color: #ff6b9d;
+        }
+
+        .btn-yes:hover {
+            background: #ff6b9d;
+            color: #fff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .response-message {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #ff6b9d;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .sparkle {
+            position: fixed;
+            pointer-events: none;
+            color: #ff6b9d;
+            font-size: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 1; }
+        }
+
+        .typing {
+            border-right: 2px solid #39d353;
+            animation: blink 1s infinite;
+        }
+
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(13, 17, 23, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.6s ease;
+        }
+
+        #start-overlay.fade-out {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-text {
+            color: #ff6b9d;
+            font-size: 28px;
+            margin-bottom: 40px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .start-btn {
+            padding: 18px 60px;
+            border: 2px solid #ff6b9d;
+            background: transparent;
+            color: #ff6b9d;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            animation: pulse 2s infinite;
+        }
+
+        .start-btn:hover {
+            background: #ff6b9d;
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(255, 107, 157, 0); }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bgm" src="[SOLD] 90s Rnb X jssr type beat winter luv.aac" loop></audio>
+
+    <div id="start-overlay">
+        <div class="start-text">💝 给小玉的一封信 💝</div>
+        <button class="start-btn" id="start-btn">点击开启</button>
+    </div>
+
+    <div class="terminal">
+        <div class="header">
+            Last login: <span id="login-time"></span> from 我的心里<br>
+            Type 'help' for more information, type 'love' to start.
+        </div>
+
+        <div id="output"></div>
+
+        <div id="final-section" class="hidden">
+            <div class="final-message">
+                <div class="big-text">💝 小玉，我喜欢你 💝</div>
+                <div style="color: #e6edf3; font-size: 16px; line-height: 2;">
+                    我不太会说好听的话<br>
+                    也不太知道未来会怎样<br>
+                    但现在，我很确定，我喜欢你<br>
+                    你愿意做我女朋友吗？
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-yes" onclick="sayYes()">我愿意 💕</button>
+                    <button class="btn" onclick="sayYes()">当然愿意啦 💕</button>
+                </div>
+                <div id="response" class="response-message hidden"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 设置登录时间
+        const now = new Date();
+        document.getElementById('login-time').textContent = now.toLocaleString('zh-CN');
+
+        const output = document.getElementById('output');
+        const finalSection = document.getElementById('final-section');
+
+        const lines = [
+            { text: '$ ./today.sh --mood=thinking_of_you', style: 'cmd', delay: 500 },
+            { text: '', style: '', delay: 300 },
+            { text: '[OK] 整理了一下最近的心情...', style: 'success', delay: 600 },
+            { text: '[OK] 每次见你，心跳都会漏一拍', style: 'success', delay: 800 },
+            { text: '[OK] 你笑起来的时候，我觉得一切都很好', style: 'success', delay: 600 },
+            { text: '', style: '', delay: 200 },
+            { text: '[INFO] 和你在一起的时候，时间总是过得很快', style: 'info', delay: 700 },
+            { text: '[INFO] 很多关于你的细节，我都偷偷记得', style: 'info', delay: 900 },
+            { text: '[INFO] 你的笑容 = 我见过的最美的晚霞', style: 'info', delay: 800 },
+            { text: '', style: '', delay: 200 },
+            { text: '[WARN] 最近总是不自觉地想起你', style: 'warn', delay: 700 },
+            { text: '[WARN] 注意力经常飘走，原因未知', style: 'warn', delay: 900 },
+            { text: '', style: '', delay: 200 },
+            { text: '[ERROR] 我发现自己变得很贪心', style: 'error', delay: 700 },
+            { text: '[ERROR] 想每天都能见到你 💘', style: 'error', delay: 900 },
+            { text: '', style: '', delay: 300 },
+            { text: '$ cat heart.txt', style: 'cmd', delay: 500 },
+            { text: '    ❤️', style: 'heart', delay: 200 },
+            { text: '  ❤️❤️❤️', style: 'heart', delay: 200 },
+            { text: '❤️❤️❤️❤️❤️', style: 'heart', delay: 200 },
+            { text: '❤️ 小玉 ❤️', style: 'heart', delay: 400 },
+            { text: '❤️❤️❤️❤️❤️', style: 'heart', delay: 200 },
+            { text: '  ❤️❤️❤️', style: 'heart', delay: 200 },
+            { text: '    ❤️', style: 'heart', delay: 200 },
+            { text: '', style: '', delay: 300 },
+            { text: '$ echo "我想说的话"', style: 'cmd', delay: 600 },
+            { text: '我喜欢你，小玉', style: 'highlight', delay: 800 },
+            { text: '', style: '', delay: 300 },
+            { text: '$ _', style: 'prompt', delay: 500, final: true }
+        ];
+
+        let currentLine = 0;
+
+        function typeLine() {
+            if (currentLine >= lines.length) return;
+
+            const lineData = lines[currentLine];
+            const div = document.createElement('div');
+            div.className = `line ${lineData.style}`;
+
+            if (lineData.final) {
+                div.innerHTML = '<span class="prompt">$ </span><span class="cursor"></span>';
+                output.appendChild(div);
+                setTimeout(() => {
+                    finalSection.classList.remove('hidden');
+                    finalSection.scrollIntoView({ behavior: 'smooth' });
+                }, 1000);
+                return;
+            }
+
+            if (lineData.text === '') {
+                output.appendChild(div);
+                currentLine++;
+                setTimeout(typeLine, lineData.delay);
+                return;
+            }
+
+            // 打字机效果
+            let charIndex = 0;
+            const text = lineData.text;
+
+            function typeChar() {
+                if (charIndex <= text.length) {
+                    div.textContent = text.substring(0, charIndex);
+                    output.appendChild(div);
+                    // 保持滚动到底部
+                    window.scrollTo(0, document.body.scrollHeight);
+                    charIndex++;
+                    setTimeout(typeChar, 30 + Math.random() * 50);
+                } else {
+                    currentLine++;
+                    setTimeout(typeLine, lineData.delay);
+                }
+            }
+
+            typeChar();
+        }
+
+        function sayYes() {
+            const response = document.getElementById('response');
+            response.classList.remove('hidden');
+            response.innerHTML = '🎉 太好了！我们要一直在一起！<br><span style="font-size: 40px;">💕💕💕</span>';
+
+            // 创建满屏爱心
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'sparkle';
+                    heart.textContent = ['❤️', '💖', '💕', '💗', '💝'][Math.floor(Math.random() * 5)];
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    heart.style.top = Math.random() * 100 + 'vh';
+                    heart.style.animationDuration = (2 + Math.random() * 3) + 's';
+                    document.body.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        // 背景音乐
+        const bgm = document.getElementById('bgm');
+        bgm.volume = 0.4;
+
+        const startOverlay = document.getElementById('start-overlay');
+        const startBtn = document.getElementById('start-btn');
+
+        startBtn.addEventListener('click', () => {
+            bgm.play().catch(() => {});
+            startOverlay.classList.add('fade-out');
+            setTimeout(() => startOverlay.remove(), 600);
+            setTimeout(typeLine, 400);
+        });
+    </script>
+</body>
+</html>

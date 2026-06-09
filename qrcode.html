@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>给小玉的二维码</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    background: #0d1117;
+    color: #e6edf3;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    text-align: center;
+    padding: 40px 20px;
+    min-height: 100vh;
+}
+h1 { color: #ff6b9d; margin-bottom: 10px; font-size: 24px; }
+.subtitle { color: #8b949e; margin-bottom: 30px; font-size: 14px; }
+.qr-box {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 25px;
+    display: inline-block;
+    margin: 20px 0;
+}
+.qr-box img {
+    width: 280px;
+    height: 280px;
+    border-radius: 8px;
+    display: block;
+}
+.url {
+    color: #58a6ff;
+    font-size: 13px;
+    margin-top: 15px;
+    word-break: break-all;
+    font-family: monospace;
+}
+.tip {
+    color: #8b949e;
+    font-size: 13px;
+    margin-top: 30px;
+    line-height: 1.8;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 10px 30px;
+    border: 2px solid #ff6b9d;
+    background: transparent;
+    color: #ff6b9d;
+    font-size: 15px;
+    border-radius: 25px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.btn:hover { background: #ff6b9d; color: #fff; }
+</style>
+</head>
+<body>
+<h1>💝 表白页面已就绪</h1>
+<div class="subtitle">截图下方二维码，发给她吧</div>
+<div class="qr-box">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=https://lxy.yjc13628088109.workers.dev" alt="二维码">
+    <div class="url">https://lxy.yjc13628088109.workers.dev</div>
+</div>
+<div>
+    <a class="btn" href="https://lxy.yjc13628088109.workers.dev" target="_blank">自己先预览一下</a>
+</div>
+<div class="tip">
+    提示：这个链接是永久的，随时可以打开。<br>
+    把二维码截图发给她就行。
+</div>
+</body>
+</html>
